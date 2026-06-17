@@ -5,36 +5,63 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cotizador de Artículos</title>
     <style>
-        /* --- ESTILOS GENERALES Y CENTRADO --- */
+        /* --- ESTILOS COMPARTIDOS (TU ESTÉTICA ROSA) --- */
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Previene selección de texto */
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6; /* Cambiá este color por el de tu base anterior */
+            background-color: #ffe5ec; /* Tu fondo rosa característico */
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
+            padding: 20px;
         }
 
         .cotizador-container {
             background-color: #ffffff;
             padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            border: 3px dotted #ffb3c6; /* Tu clásico borde de puntos redondos */
+            box-shadow: 0 4px 15px rgba(255, 179, 198, 0.4);
             text-align: center;
-            max-width: 400px;
+            max-width: 420px;
             width: 100%;
-            box-sizing: border-box;
+        }
+
+        /* --- CONTENEDOR AVATAR JIGGLYPUFF --- */
+        .avatar-container {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px auto;
+            border-radius: 50%;
+            background-color: #ffe5ec;
+            border: 2px dotted #ffb3c6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .avatar-img {
+            width: 80%;
+            height: auto;
+            object-fit: contain;
         }
 
         h2 {
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 24px;
+            color: #ff758f;
+            margin-bottom: 25px;
+            font-size: 22px;
+            font-weight: bold;
         }
 
         /* --- CAMPOS DE ENTRADA Y SELECTORES --- */
-        .form-group {
+        .input-group {
             margin-bottom: 20px;
             text-align: left;
         }
@@ -42,78 +69,98 @@
         label {
             display: block;
             margin-bottom: 8px;
-            color: #666;
+            color: #ff758f;
             font-weight: 600;
             font-size: 14px;
         }
 
-        select, input[type="number"] {
+        .input-field {
             width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            box-sizing: border-box;
+            padding: 12px 15px;
+            border: 2px solid #ffe5ec;
+            border-radius: 10px;
             font-size: 16px;
-            transition: border-color 0.3s;
+            color: #495057;
+            background-color: #fffafb;
+            outline: none;
+            transition: all 0.3s ease;
         }
 
-        select:focus, input[type="number"]:focus {
-            outline: none;
-            border-color: #a8dadc; /* Color de enfoque */
+        .input-field:focus {
+            border-color: #ffb3c6;
+            background-color: #ffffff;
+            box-shadow: 0 0 5px rgba(255, 179, 198, 0.5);
         }
 
         /* --- BOTÓN --- */
-        .btn-calcular {
+        .btn-cotizar {
             width: 100%;
             padding: 14px;
-            background-color: #457b9d; /* Cambiá por el color de tus botones anteriores */
+            background-color: #ff85a1;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: background-color 0.3s, transform 0.1s;
+            box-shadow: 0 3px 6px rgba(255, 133, 161, 0.3);
         }
 
-        .btn-calcular:hover {
-            background-color: #1d3557;
+        .btn-cotizar:hover {
+            background-color: #ff758f;
         }
 
-        /* --- SECCIÓN DE RESULTADO --- */
-        .resultado-box {
+        .btn-cotizar:active {
+            transform: scale(0.98);
+        }
+
+        /* --- RESULTADOS --- */
+        .resultado-container {
             margin-top: 25px;
             padding: 15px;
-            border-radius: 8px;
-            background-color: #f8f9fa;
-            min-height: 50px;
+            border-radius: 10px;
+            background-color: #fffafb;
+            border: 1px dashed #ffb3c6;
+            min-height: 55px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .resultado-texto {
-            font-size: 20px;
-            font-weight: bold;
-            color: #2b2d42;
-        }
-
-        .alerta-texto {
             font-size: 18px;
             font-weight: bold;
-            color: #e63946; /* Color rojo para la consulta */
+            color: #ff758f;
+        }
+
+        .alerta-error {
+            color: #ff4d6d;
+            font-size: 16px;
+        }
+
+        .alerta-consulta {
+            color: #e63946; /* Rojo destacado para la consulta manual */
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
         }
     </style>
 </head>
 <body>
 
 <div class="cotizador-container">
+    <!-- Tu clásico espacio para Jigglypuff -->
+    <div class="avatar-container">
+        <img src="https://i.ibb.co/Vv3wX4g/jigglypuff.png" alt="Jigglypuff" class="avatar-img">
+    </div>
+    
     <h2>Cotizador de Artículos</h2>
     
     <!-- Selector de Artículo -->
-    <div class="form-group">
-        <label for="articulo">Tipo de Artículo:</label>
-        <select id="articulo">
+    <div class="input-group">
+        <label for="art-tipo">Tipo de Artículo:</label>
+        <select id="art-tipo" class="input-field">
             <option value="ALBUM">ALBUM (Envío: 15 USD)</option>
             <option value="JEWEL_CASE">JEWEL CASE (Envío: 10 USD)</option>
             <option value="DIGIPACK">DIGIPACK (Envío: 10 USD)</option>
@@ -126,29 +173,29 @@
     </div>
 
     <!-- Precio del Artículo -->
-    <div class="form-group">
-        <label for="precio">Precio del Artículo (USD sin envío):</label>
-        <input type="number" id="precio" placeholder="Ej: 25.50" step="0.01" min="0">
+    <div class="input-group">
+        <label for="art-precio">Precio del Artículo (USD sin envío):</label>
+        <input type="number" id="art-precio" class="input-field" placeholder="Ej: 25.50" step="0.01" min="0">
     </div>
 
     <!-- Botón Calcular -->
-    <button class="btn-calcular" onclick="calcularCotizacion()">Calcular Total</button>
+    <button class="btn-cotizar" onclick="calcularArticulo()">Calcular Total</button>
 
     <!-- Contenedor del Resultado -->
-    <div class="resultado-box">
-        <div id="resultado" class="resultado-texto">Ingresá los datos para cotizar</div>
+    <div class="resultado-container">
+        <div id="art-resultado" class="resultado-texto">Ingresá los datos para cotizar</div>
     </div>
 </div>
 
 <script>
-    function calcularCotizacion() {
-        const articulo = document.getElementById('articulo').value;
-        const precioInput = document.getElementById('precio').value;
-        const resultadoDiv = document.getElementById('resultado');
+    // --- LÓGICA DE CÁLCULO ---
+    function calcularArticulo() {
+        const tipo = document.getElementById('art-tipo').value;
+        const precioInput = document.getElementById('art-precio').value;
+        const resultadoDiv = document.getElementById('art-resultado');
 
-        // Validar que se haya ingresado un precio
         if (precioInput === "" || parseFloat(precioInput) < 0) {
-            resultadoDiv.className = "alerta-texto";
+            resultadoDiv.className = "resultado-texto alerta-error";
             resultadoDiv.innerText = "Por favor, ingresá un precio válido.";
             return;
         }
@@ -157,8 +204,7 @@
         let precioEnvio = 0;
         let requiereConsulta = false;
 
-        // Lógica de envíos según la opción seleccionada
-        switch (articulo) {
+        switch (tipo) {
             case 'ALBUM':
                 precioEnvio = 15;
                 break;
@@ -177,15 +223,13 @@
                 break;
         }
 
-        // Mostrar resultado o mensaje de consulta
         if (requiereConsulta) {
-            resultadoDiv.className = "alerta-texto";
+            resultadoDiv.className = "resultado-texto alerta-consulta";
             resultadoDiv.innerText = "CONSULTAR POR MENSAJE";
         } else {
-            // Fórmula: (Precio Artículo + Precio Envío) * 1620
+            // Fórmula: (Precio Artículo + Envio) * 1620
             const totalPesos = (precioArticulo + precioEnvio) * 1620;
             
-            // Formatear el número final a pesos argentinos
             const totalFormateado = totalPesos.toLocaleString('es-AR', {
                 style: 'currency',
                 currency: 'ARS',
@@ -196,6 +240,25 @@
             resultadoDiv.innerText = `Total: ${totalFormateado}`;
         }
     }
+
+    // --- SEGURIDAD COMPARTIDA ANTERIOR ---
+    // 1. Bloquear Clic Derecho
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+    });
+
+    // 2. Bloquear Teclas de Inspección (F12, Ctrl+Shift+I, Ctrl+U, etc.)
+    document.addEventListener('keydown', function(e) {
+        if (
+            e.keyCode === 123 || // F12
+            (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || // Ctrl+Shift+I / J
+            (e.ctrlKey && e.keyCode === 85) || // Ctrl+U (Ver código fuente)
+            (e.ctrlKey && e.keyCode === 83)    // Ctrl+S (Guardar página)
+        ) {
+            e.preventDefault();
+            return false;
+        }
+    });
 </script>
 
 </body>
