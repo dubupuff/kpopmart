@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador de Artículos</title>
+    <style>
+        /* --- ESTILOS GENERALES Y CENTRADO --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6; /* Cambiá este color por el de tu base anterior */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .cotizador-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        /* --- CAMPOS DE ENTRADA Y SELECTORES --- */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #a8dadc; /* Color de enfoque */
+        }
+
+        /* --- BOTÓN --- */
+        .btn-calcular {
+            width: 100%;
+            padding: 14px;
+            background-color: #457b9d; /* Cambiá por el color de tus botones anteriores */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-calcular:hover {
+            background-color: #1d3557;
+        }
+
+        /* --- SECCIÓN DE RESULTADO --- */
+        .resultado-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .resultado-texto {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2b2d42;
+        }
+
+        .alerta-texto {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e63946; /* Color rojo para la consulta */
+        }
+    </style>
+</head>
+<body>
+
+<div class="cotizador-container">
+    <h2>Cotizador de Artículos</h2>
+    
+    <!-- Selector de Artículo -->
+    <div class="form-group">
+        <label for="articulo">Tipo de Artículo:</label>
+        <select id="articulo">
+            <option value="ALBUM">ALBUM (Envío: 15 USD)</option>
+            <option value="JEWEL_CASE">JEWEL CASE (Envío: 10 USD)</option>
+            <option value="DIGIPACK">DIGIPACK (Envío: 10 USD)</option>
+            <option value="PLATFORM">PLATFORM (Envío: 7 USD)</option>
+            <option value="DVD">DVD</option>
+            <option value="SEASONS_GREETINGS">SEASONS GREETINGS</option>
+            <option value="PHOTOBOOK">PHOTOBOOK</option>
+            <option value="OTRO">OTRO</option>
+        </select>
+    </div>
+
+    <!-- Precio del Artículo -->
+    <div class="form-group">
+        <label for="precio">Precio del Artículo (USD sin envío):</label>
+        <input type="number" id="precio" placeholder="Ej: 25.50" step="0.01" min="0">
+    </div>
+
+    <!-- Botón Calcular -->
+    <button class="btn-calcular" onclick="calcularCotizacion()">Calcular Total</button>
+
+    <!-- Contenedor del Resultado -->
+    <div class="resultado-box">
+        <div id="resultado" class="resultado-texto">Ingresá los datos para cotizar</div>
+    </div>
+</div>
+
+<script>
+    function calcularCotizacion() {
+        const articulo = document.getElementById('articulo').value;
+        const precioInput = document.getElementById('precio').value;
+        const resultadoDiv = document.getElementById('resultado');
+
+        // Validar que se haya ingresado un precio
+        if (precioInput === "" || parseFloat(precioInput) < 0) {
+            resultadoDiv.className = "alerta-texto";
+            resultadoDiv.innerText = "Por favor, ingresá un precio válido.";
+            return;
+        }
+
+        const precioArticulo = parseFloat(precioInput);
+        let precioEnvio = 0;
+        let requiereConsulta = false;
+
+        // Lógica de envíos según la opción seleccionada
+        switch (articulo) {
+            case 'ALBUM':
+                precioEnvio = 15;
+                break;
+            case 'JEWEL_CASE':
+            case 'DIGIPACK':
+                precioEnvio = 10;
+                break;
+            case 'PLATFORM':
+                precioEnvio = 7;
+                break;
+            case 'DVD':
+            case 'SEASONS_GREETINGS':
+            case 'PHOTOBOOK':
+            case 'OTRO':
+                requiereConsulta = true;
+                break;
+        }
+
+        // Mostrar resultado o mensaje de consulta
+        if (requiereConsulta) {
+            resultadoDiv.className = "alerta-texto";
+            resultadoDiv.innerText = "CONSULTAR POR MENSAJE";
+        } else {
+            // Fórmula: (Precio Artículo + Precio Envío) * 1620
+            const totalPesos = (precioArticulo + precioEnvio) * 1620;
+            
+            // Formatear el número final a pesos argentinos
+            const totalFormateado = totalPesos.toLocaleString('es-AR', {
+                style: 'currency',
+                currency: 'ARS',
+                minimumFractionDigits: 2
+            });
+
+            resultadoDiv.className = "resultado-texto";
+            resultadoDiv.innerText = `Total: ${totalFormateado}`;
+        }
+    }
+</script>
+
+</body>
+</html>
